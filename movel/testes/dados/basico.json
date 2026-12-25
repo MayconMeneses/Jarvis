@@ -1,0 +1,63 @@
+{
+ "_doc": "Casos compartilhados (celular e PC) do que a Jarvis resolve sem IA e sem internet: cortesia, identidade, contas e lembretes. 'agora' é quinta-feira, 24/12/2026, 20:00.",
+ "agora": "2026-12-24T20:00:00",
+ "cortesia": {
+  "identidade": ["quem é você?", "Jarvis, quem é você", "quem é vc", "qual é o seu nome?", "como você se chama?", "o que é você?", "quem é a Jarvis?"],
+  "obrigado": ["obrigado", "Obrigada!", "muito obrigado", "valeu", "valeu, Jarvis", "obrigado pela ajuda", "brigado"],
+  "bem": ["tudo bem?", "tudo bem com você?", "como você está?", "como vai você?", "e você, tudo bem?", "tudo certo?"],
+  "nenhuma": ["quem é o presidente", "obrigado, agora abre o bloco de notas", "como está o PC", "como você está evoluindo", "quem está consumindo memória", "qual é o nome do projeto", ""]
+ },
+ "contas": [
+  ["quanto é 15% de 240", "36"], ["quanto é 37 vezes 12", "444"], ["quanto é 2 + 2 * 3?", "8"], ["quanto é (2 + 2) * 3", "12"],
+  ["Jarvis, quanto dá 100 dividido por 8", "12,5"], ["quanto é 10 dividido por 3", "3,333333"], ["calcule 1.250,50 mais 49,50", "1.300"],
+  ["quanto é 200 menos 10%", "180"], ["quanto é 200 mais 15 por cento", "230"], ["raiz quadrada de 144", "12"], ["quanto é 12 ao quadrado", "144"],
+  ["quanto é 2 elevado a 10", "1.024"], ["quanto é R$ 99,90 x 3", "299,7"], ["37*12", "444"], ["7 x 8", "56"], ["quanto é 5 menos 9", "-4"],
+  ["quanto é 0,1 + 0,2", "0,3"], ["quanto é -3 + 5", "2"], ["qual é o resultado de 9 vezes 9", "81"], ["15% de 80", "12"], ["quanto é 1.5 vezes 2", "3"]
+ ],
+ "contas_erro": ["quanto é 5 dividido por 0", "raiz quadrada de -4", "quanto é 10 elevado a 900"],
+ "contas_nao": ["quanto é 10 dólares em reais", "quanto é um carro", "12/10", "2026-12-24", "99999-8888", "quanto gastei hoje", "10", "quanto é 5", "quanto é 2 +", "quanto é (2 + 3", "preço de 3 x 4 pneus", ""],
+ "lembretes": [
+  ["me lembra de beber água amanhã às 9h", "beber água", "2026-12-25 09:00", true],
+  ["me lembre amanhã às 9h de pagar a luz", "pagar a luz", "2026-12-25 09:00", true],
+  ["me lembre de pagar a luz na sexta", "pagar a luz", "2026-12-25", false],
+  ["me lembre de pagar a luz na sexta-feira às 14:30", "pagar a luz", "2026-12-25 14:30", true],
+  ["me lembre de ligar para o João amanhã", "ligar para o João", "2026-12-25", false],
+  ["me lembre de beber água em 10 minutos", "beber água", "2026-12-24 20:10", true],
+  ["me avise daqui a 2 horas de tirar o bolo", "tirar o bolo", "2026-12-24 22:00", true],
+  ["me lembre em meia hora de desligar o forno", "desligar o forno", "2026-12-24 20:30", true],
+  ["lembrete: beber água às 9h", "beber água", "2026-12-25 09:00", true],
+  ["criar lembrete beber água amanhã 9h", "beber água", "2026-12-25 09:00", true],
+  ["crie um lembrete para segunda às 8 para enviar o relatório", "enviar o relatório", "2026-12-28 08:00", true],
+  ["me lembre de estudar hoje às 9 da noite", "estudar", "2026-12-24 21:00", true],
+  ["me lembre de estudar às 22h", "estudar", "2026-12-24 22:00", true],
+  ["me lembre do dentista dia 5 às 15h", "dentista", "2027-01-05 15:00", true],
+  ["me avise dia 28/12 de pagar o aluguel", "pagar o aluguel", "2026-12-28", false],
+  ["me lembre de renovar o seguro dia 10 de março", "renovar o seguro", "2027-03-10", false],
+  ["me lembre de ligar para a Ana depois de amanhã ao meio-dia", "ligar para a Ana", "2026-12-26 12:00", true],
+  ["me lembre de comprar pão e leite no sábado de manhã", "comprar pão e leite", "2026-12-26 09:00", true],
+  ["me lembre de pagar a luz na próxima quinta", "pagar a luz", "2026-12-31", false],
+  ["me lembre de ver o jogo às 7 e meia da noite amanhã", "ver o jogo", "2026-12-25 19:30", true],
+  ["lembre-me de tomar o remédio amanhã às 8", "tomar o remédio", "2026-12-25 08:00", true],
+  ["me lembre de renovar a CNH em 3 dias", "renovar a CNH", "2026-12-27", false],
+  ["pode me lembrar de pagar a internet amanhã?", "pagar a internet", "2026-12-25", false],
+  ["me lembre de buscar as 3 crianças amanhã", "buscar as 3 crianças", "2026-12-25", false],
+  ["me lembre de ir a 3 lojas no sábado às 10", "ir a 3 lojas", "2026-12-26 10:00", true],
+  ["me lembre às 21 de ligar o alarme", "ligar o alarme", "2026-12-24 21:00", true],
+  ["me avisa à 1h de dormir", "dormir", "2026-12-25 01:00", true],
+  ["me lembre de trabalhar 8 horas amanhã", "trabalhar 8 horas", "2026-12-25", false],
+  ["me lembre de virar o ano dia 31 à meia-noite", "virar o ano", "2027-01-01 00:00", true],
+  ["me lembre de ligar na quinta às 22h", "ligar", "2026-12-24 22:00", true],
+  ["me lembre de ligar na quinta às 9h", "ligar", "2026-12-31 09:00", true],
+  ["me lembre de ligar na próxima quinta às 22h", "ligar", "2026-12-31 22:00", true],
+  ["me lembre de ligar na quinta que vem às 22h", "ligar", "2026-12-31 22:00", true],
+  ["me lembre de pagar a segunda parcela amanhã", "pagar a segunda parcela", "2026-12-25", false]
+ ],
+ "lembretes_erro": {
+  "quando": ["me lembre de pagar a luz", "crie um lembrete para comprar pão"],
+  "texto": ["me lembre amanhã às 9h", "crie um lembrete", "lembrete para amanhã"],
+  "passou": ["me lembre de sair hoje às 8h", "me lembre de pagar dia 10/12/2026"],
+  "invalida": ["me lembre de pagar dia 31/02", "me lembre de sair amanhã às 25h"],
+  "repetir": ["me lembre de tomar remédio todo dia às 8h", "me lembre de treinar toda segunda"]
+ },
+ "lembretes_nao": ["lembre que eu gosto de café", "lembre que a entrega é na sexta", "o que você lembra de mim", "ligar o lembrete semanal de instagram", "anote que amanhã tem prova", "que horas são", "me lembra alguém", ""]
+}

@@ -45,12 +45,12 @@ export function proximaAba(atual, tecla, ids = ABAS.map((a) => a.id)) {
   return null;
 }
 
-// Lembretes que vencem hoje (notas "Lembretes/..." com a linha "Para: AAAA-MM-DD"): a "agenda" local quando não há PC pareado.
+// Lembretes que vencem hoje (notas "Lembretes/..." com a linha "Para: AAAA-MM-DD", com ou sem HH:MM): a "agenda" local quando não há PC pareado.
 export function lembretesDeHoje(notas, hoje) {
   const saida = [];
   for (const n of Array.isArray(notas) ? notas : []) {
-    const para = /^Para: (\d{4}-\d{2}-\d{2})/m.exec(String(n?.corpo ?? ""))?.[1];
-    if (para && para <= hoje) saida.push(String(n.corpo).split("\n").slice(1).join(" ").trim() || String(n.titulo || "Lembrete"));
+    const [, para, hora] = /^Para: (\d{4}-\d{2}-\d{2})(?: (\d{2}:\d{2}))?/m.exec(String(n?.corpo ?? "")) ?? [];
+    if (para && para <= hoje) saida.push((hora ? hora + " " : "") + (String(n.corpo).split("\n").slice(1).join(" ").trim() || String(n.titulo || "Lembrete")));
   }
   return saida;
 }

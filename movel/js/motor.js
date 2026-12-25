@@ -1,8 +1,11 @@
 // Motor próprio de regras (funciona sem IA e sem internet): entende pedidos pelo padrão da frase e responde com o que sabe.
 import { aprender, consultarAprendido, pesquisar } from "./aprender.js";
+import { calcular, responderConta } from "./calculo.js";
+import { responderCortesia, tipoCortesia } from "./cortesia.js";
 import * as design from "./design.js";
 import * as gerar from "./gerar.js";
 import { Habilidades } from "./habilidades.js";
+import { ERROS, interpretarLembrete, notaDoLembrete } from "./lembrete-frase.js";
 import { instalarAutonomo } from "./motor-autonomo.js";
 import { instalarDocumentos } from "./motor-documentos.js";
 import { instalarEntendimento } from "./motor-entendimento.js";
@@ -13,7 +16,7 @@ import { instalarUso } from "./motor-uso.js";
 import { instalarRadar } from "./radar-motor.js";
 import { responderSaudacao } from "./saudacao.js";
 import { Stack } from "./stack.js";
-import { dataPorExtenso, dois, fold, isoData } from "./util.js";
+import { dataPorExtenso, dois, fold } from "./util.js";
 
 export const limpar = (texto) => fold(texto).trim().replace(/^(ei|ok|hey|oi|ola)?[\s,]*jarvis[\s,:!.]*/, "").replace(/[?!.]+$/, "").trim()
   .replace(/^((por favor|pfv)[\s,]+|((voce|vc)\s+)?(pode|poderia|consegue)\s+(me\s+)?)+/, "").replace(/[\s,]+(por favor|pfv)$/, "");
@@ -22,9 +25,8 @@ const COR = "(#[0-9a-f]{3}(?:[0-9a-f]{3})?|\\b[0-9a-f]{6}\\b)";
 export const PADROES = [
   ["hora", /\b(que horas?|hora atual|horas sao)\b/],
   ["data", /\b(que dia e hoje|data de hoje|qual (a|e a) data|que dia e)\b/],
-  ["lembrete", /^(me\s+)?(lembr\w+|avis\w+)\s+(de\s+|que\s+)?.+\s+(hoje|amanha|depois de amanha|dia \d{1,2}|em \d+ dias?)$/],
   ["esquecer", /^(esquec\w+|apag\w+)\s+(a\s+)?(nota|memoria)\s+.+$/],
-  ["memoria", /^(o que voce (sabe|lembra)( sobre| de| do| da)?\b.*|(busqu\w*|procur\w*|pesquis\w*)\s+(na|nas|em)\s+(minha\s+)?(memoria|notas)\b.*|minhas notas|minha memoria)$/],
+  ["memoria", /^(o que voce (sabe|lembra)(?! fazer)( sobre| de| do| da)?\b.*|(busqu\w*|procur\w*|pesquis\w*)\s+(na|nas|em)\s+(minha\s+)?(memoria|notas)\b.*|minhas notas|minha memoria)$/],
   ["lembrar", /^(lembr\w*|anot\w*|guard\w*|memoriz\w*)\s+(de\s+)?(que\s+)?.{3,}$/],
   ["aprender", /^(aprend\w+|estud\w+)\s+(sobre|a respeito de)\s+.{3,}$/],
   ["ux", new RegExp(`^(?=.*${COR}).*\\b(contraste|paleta|tokens?)\\b|\\b(escala tipografica|escala de tipos)\\b`)],
@@ -55,6 +57,9 @@ export class Motor {
   }
 
   classificar(texto) {
+    if (tipoCortesia(texto)) return "cortesia";
+    if (calcular(texto)) return "conta";
+    if (interpretarLembrete(texto, this.agora())) return "lembrete";
     const baixo = limpar(texto);
     const achado = PADROES.find(([, regex]) => regex.test(baixo));
     return achado ? achado[0] : null;
@@ -107,6 +112,9 @@ export class Motor {
   _hora() { const a = this.agora(); return `Agora são ${dois(a.getHours())}:${dois(a.getMinutes())}.`; }
   _data() { return `Hoje é ${dataPorExtenso(this.agora())}.`; }
 
+  _cortesia(texto) { return responderCortesia(texto); }
+  _conta(texto) { return responderConta(texto); }
+
   async _lembrar(texto) {
     const fato = texto.replace(/^\s*(lembr\w*|anot\w*|guard\w*|memoriz\w*)\s+(de\s+)?(que\s+)?/i, "").trim();
     await this.memoria.guardar(`Lembranças/${fato.slice(0, 50)}`, fato, "lembranca");
@@ -114,16 +122,12 @@ export class Motor {
     return `Guardei: "${fato}". Você vê e edita na aba Memória.`;
   }
 
-  async _lembrete(texto, limpo) {
-    const achado = para(limpo, /^(?:me\s+)?(?:lembr\w+|avis\w+)\s+(?:de\s+|que\s+)?(.+?)\s+(hoje|amanha|depois de amanha|dia (\d{1,2})|em (\d+) dias?)$/);
-    const quando = this.agora();
-    if (achado[2] === "amanha") quando.setDate(quando.getDate() + 1);
-    else if (achado[2] === "depois de amanha") quando.setDate(quando.getDate() + 2);
-    else if (achado[4]) { quando.setDate(+achado[4]); if (quando < this.agora()) quando.setMonth(quando.getMonth() + 1); }
-    else if (achado[5]) quando.setDate(quando.getDate() + +achado[5]);
-    const original = texto.replace(/^\s*(me\s+)?(lembr\w+|avis\w+)\s+(de\s+|que\s+)?/i, "").replace(/\s+(hoje|amanh[ãa]|depois de amanh[ãa]|dia \d{1,2}|em \d+ dias?)\s*[.!?]*$/i, "").trim();
-    await this.memoria.guardar(`Lembretes/${isoData(quando)} ${original.slice(0, 40)}`, `Para: ${isoData(quando)}\n${original}`, "lembrete");
-    return `Combinado! Eu lembro você de "${original}" em ${dataPorExtenso(quando)} (aparece quando você abrir a Jarvis nesse dia).`;
+  async _lembrete(texto) {
+    const pedido = interpretarLembrete(texto, this.agora());
+    if (pedido.erro) return ERROS[pedido.erro];
+    const { ref, corpo, resposta } = notaDoLembrete(pedido);
+    await this.memoria.guardar(ref, corpo, "lembrete");
+    return resposta;
   }
 
   async _esquecer(texto, limpo) {

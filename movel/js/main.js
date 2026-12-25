@@ -1,5 +1,5 @@
 // Jarvis do celular: junta memória, conhecimento, motor de regras e (se ligado) o cérebro de IA do aparelho.
-import { avisos } from "./proativo.js";
+import { avisos, lembretesDaVez } from "./proativo.js";
 import { adicionar, atualizar, destravarFala, falar, ligarConversaPorVoz, ligarDitado, pensando, usarOrbe } from "./chat.js";
 import { mostrarCartao } from "./cartao-memoria.js";
 import { ligarOrbe } from "./orbe-ui.js";
@@ -223,6 +223,7 @@ async function main() {
   }
   for (const aviso of await avisos({ memoria, saber, nome: await nome(), entendimento: motor.entendimento })) adicionar(aviso, "jarvis aviso");
   agentes.marcar("proativo", "ok");
+  setInterval(async () => { for (const aviso of await lembretesDaVez(memoria).catch(() => [])) { adicionar(aviso, "jarvis aviso"); falar(aviso.slice(3), true); } }, 20000);  // lembrete com hora: avisa com o app aberto
   const gasto = await uso.resumo();
   if (gasto.alerta) adicionar(`Atenção: você já usou ${gasto.pct.toFixed(0)}% do orçamento de IA deste mês (painel Uso de IA, na aba Cérebro).`, "jarvis aviso");
   const lembreteInsta = await instagram.aviso();  // segunda-feira: avisa e FALA (voz do navegador), uma vez por semana

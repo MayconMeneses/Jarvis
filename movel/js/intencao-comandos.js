@@ -10,7 +10,7 @@ export const COMANDOS = [
   ["data", "Ver a data de hoje", "que dia é hoje", "", ["que dia é hoje", "qual a data de hoje", "em que dia estamos", "data de hoje", "dia da semana de hoje"]],
   ["memoria", "Ver o que sei sobre você", "o que você sabe sobre mim", "", ["o que você sabe sobre mim", "o que você lembra de mim", "minhas notas", "mostrar minha memória", "o que tem guardado na memória", "quais lembranças você guardou"]],
   ["lembrar", "Guardar uma lembrança", null, 'Diga: "lembre que minha senha do wifi é rosa" (não guarde senhas importantes).', ["guarda isso na memória", "anota uma coisa pra mim", "memorize uma informação", "lembra disso depois"]],
-  ["lembrete", "Criar um lembrete", null, 'Diga: "me lembre de ligar para o João amanhã".', ["me avisa amanhã de uma coisa", "criar um lembrete", "lembrete para depois", "me avise dia 20 de pagar a conta"]],
+  ["lembrete", "Criar um lembrete", null, 'Diga: "me lembre de ligar para o João amanhã às 9h".', ["me avisa amanhã de uma coisa", "criar um lembrete", "lembrete para depois", "me avise dia 20 de pagar a conta"]],
   ["esquecer", "Apagar uma nota", null, 'Diga: "apague a nota Compras".', ["apagar uma nota", "esquece uma nota da memória", "remover nota", "deletar anotação"]],
   ["aprender", "Aprender um assunto na internet", null, 'Diga: "aprenda sobre redes neurais".', ["aprende um assunto novo", "estude um tema para mim", "quero que você aprenda algo"]],
   ["pesquisa", "Pesquisar na internet", null, 'Diga: "pesquise sobre energia solar".', ["pesquisar na internet", "procura isso na web", "buscar informações sobre um assunto", "faz uma pesquisa"]],
