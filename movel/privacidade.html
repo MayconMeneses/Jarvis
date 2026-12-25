@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Privacidade do app Jarvis</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#040a14">
+  <meta name="description" content="O que o app Jarvis guarda no seu aparelho, o que ele busca na internet e quando um texto seu sai do celular.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <link rel="canonical" href="https://mayconmeneses.github.io/Jarvis/privacidade.html">
+  <link rel="icon" href="icones/icone-180.png">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/pagina.css">
+</head>
+<body>
+  <main class="pagina">
+    <a class="voltar" href="./">Voltar para a Jarvis</a>
+    <h1>Privacidade</h1>
+    <p class="suave">Vale para o app Jarvis do celular. Atualizada em 25 de dezembro de 2026.</p>
+    <p>A Jarvis não tem cadastro, não tem servidor próprio que receba suas conversas, não usa cookies e não mede o seu uso para ninguém. O que você escreve fica no seu aparelho, a não ser nos casos listados aqui.</p>
+
+    <h2>O que fica guardado no aparelho</h2>
+    <ul>
+      <li>Conversas, notas, lembretes, listas, gastos, o nome que você pediu para usar, a sua cidade, projetos, preferências e contadores de uso.</li>
+      <li>As chaves de IA que você cadastrar e o código do pareamento com o PC. Os dois ficam fora da cópia de segurança.</li>
+      <li>Se você parear o PC, uma cópia recente do que ele mostra, como agenda e e-mails.</li>
+    </ul>
+    <p>A cópia de segurança só existe se você a criar. Ela é protegida pela senha que você escolher, e você decide onde guardar.</p>
+
+    <h2>O que o app busca sozinho</h2>
+    <p>Com o app aberto, o Início e as Notícias consultam serviços públicos. Eles não recebem suas conversas, mas, como em qualquer site, veem o endereço de internet (IP) do aparelho.</p>
+    <ul>
+      <li><b>Notícias e tecnologia:</b> Agência Brasil, Hacker News, GitHub e o rss2json, que lê os outros jornais.</li>
+      <li><b>Vagas:</b> Remotive e GitHub.</li>
+      <li><b>Clima:</b> Open-Meteo, que recebe o nome da cidade que você informou.</li>
+      <li><b>Cotação de moedas:</b> Frankfurter (dados do Banco Central Europeu), só quando você pergunta. Recebe as moedas, não o valor.</li>
+      <li><b>O próprio app:</b> fica hospedado no GitHub Pages.</li>
+    </ul>
+
+    <h2>Quando um texto seu sai do aparelho</h2>
+    <ul>
+      <li><b>IA na nuvem:</b> só se você cadastrar uma chave. A pergunta, o trecho recente da conversa (inclusive o que a Jarvis mostrou nela, como a agenda ou os e-mails do PC), o seu nome e perfil, as notas ligadas ao assunto e o texto do documento ou código em uso vão para o provedor escolhido (Google Gemini, OpenAI, Groq, OpenRouter, NVIDIA ou outro). Imagens que você anexar podem ir para o Gemini. Vale a política de cada um. Para nunca usar a nuvem, escolha “Aprender (só no aparelho, sem nuvem)” na aba Cérebro.</li>
+      <li><b>Pesquisas:</b> o assunto pedido vai para a Wikipédia, para o Google Notícias (pelo rss2json) ou, se você configurar, para o Brave.</li>
+      <li><b>Perguntas sobre o mundo:</b> quando você faz uma pergunta que a Jarvis não sabe responder ("qual a capital da Austrália?"), as palavras principais dela vão para a Wikipédia. Frases sobre você, ou que não são perguntas, não vão.</li>
+      <li><b>Gastos e listas:</b> as anotações não são enviadas para a IA, nem os pedidos e respostas sobre elas na conversa.</li>
+      <li><b>Tradução:</b> ao ouvir uma notícia em outra língua, o texto da notícia pode ir para a IA que você ligou, para o Google Tradutor ou para o MyMemory.</li>
+      <li><b>Sua fala:</b> quem transforma a voz em texto é o navegador. No iPhone, a Apple; no Chrome, o Google. A Jarvis não grava áudio.</li>
+      <li><b>Voz do Gemini:</b> só se você ligar. O texto a ser falado vai para o Google.</li>
+    </ul>
+    <p>A IA que roda no próprio celular não envia suas conversas. O modelo é baixado uma vez, de repositórios públicos.</p>
+
+    <h2>Como apagar</h2>
+    <ul>
+      <li>Apague notas na aba Memória e chaves na aba Cérebro.</li>
+      <li>Para apagar tudo, remova os dados do site <b>mayconmeneses.github.io</b> nos ajustes do navegador e desinstale o app da tela inicial. Isso não tem volta: faça antes uma cópia de segurança se quiser guardar algo.</li>
+    </ul>
+    <p>Como nada disso chega até nós, não temos como ver, corrigir ou recuperar os seus dados: o controle é seu, no aparelho.</p>
+
+    <h2>Contato</h2>
+    <p>Dúvidas: abra um pedido em <a href="https://github.com/MayconMeneses/Jarvis/issues" rel="noopener noreferrer">github.com/MayconMeneses/Jarvis</a>. A página é pública, então não escreva dados pessoais lá.</p>
+  </main>
+</body>
+</html>

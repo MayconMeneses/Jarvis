@@ -2,10 +2,20 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <title>Jarvis</title>
+  <title>Jarvis: assistente pessoal no celular</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#040a14">
-  <meta name="description" content="Jarvis: assistente pessoal e parceira de programação que roda só no seu celular.">
+  <meta name="description" content="Assistente pessoal que conversa, faz contas, guarda lembretes e notas e roda no próprio celular, até sem internet.">
+  <link rel="canonical" href="https://mayconmeneses.github.io/Jarvis/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Jarvis">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:url" content="https://mayconmeneses.github.io/Jarvis/">
+  <meta property="og:title" content="Jarvis: assistente pessoal no celular">
+  <meta property="og:description" content="Assistente pessoal que conversa, faz contas, guarda lembretes e notas e roda no próprio celular, até sem internet.">
+  <meta property="og:image" content="https://mayconmeneses.github.io/Jarvis/icones/icone-512.png">
+  <meta property="og:image:alt" content="Símbolo da Jarvis">
+  <meta name="twitter:card" content="summary">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Jarvis">
@@ -70,7 +80,7 @@
         <button type="button" id="voz-modo" aria-pressed="false">🎙️ Conversar por voz</button>
         <button type="button" id="nova-conversa">Nova conversa</button>
       </div>
-      <p id="dica-voz" class="nota" hidden>Para falar: use o microfone 🎤 do teclado do iPhone (vale em qualquer app). A conversa por voz contínua precisa de HTTPS e do Safari com microfone liberado.</p>
+      <p id="dica-voz" class="nota" hidden>Para falar: use o microfone 🎤 do teclado do celular (vale em qualquer app). A conversa por voz contínua precisa de HTTPS e de um navegador com o microfone liberado.</p>
       <form id="form" autocomplete="off">
         <button type="button" id="mic" aria-label="Falar" hidden>🎤</button>
         <input id="texto" placeholder="Fale com a Jarvis" enterkeyhint="send" aria-label="Mensagem">
@@ -113,7 +123,7 @@
       <select id="como-pensar"></select>
       <p id="como-pensar-nota" class="nota"></p>
       <h2>Cérebro de IA no celular</h2>
-      <p>Um modelo de linguagem pequeno roda <b>dentro do seu iPhone</b>, sem servidor e sem enviar suas conversas para fora. Sem ele, o motor de regras já responde a tudo que está na Ajuda.</p>
+      <p>Um modelo de linguagem pequeno roda <b>dentro do seu aparelho</b>, sem servidor e sem enviar suas conversas para fora. Sem ele, o motor de regras já responde a tudo que está na Ajuda.</p>
       <p id="suporte" class="aviso"></p>
       <label for="modelo">Modelo</label>
       <select id="modelo"></select>
@@ -121,10 +131,10 @@
       <div class="linha"><button type="button" id="ligar">Baixar e ligar</button><button type="button" id="desligar" hidden>Desligar</button></div>
       <progress id="progresso" max="1" value="0" hidden></progress>
       <p id="cerebro-status" role="status"></p>
-      <p class="nota">O download é feito uma vez (use Wi-Fi) e fica guardado no aparelho. Exige Safari com WebGPU (iOS 26 ou mais novo) e deixa o celular mais quente e a bateria mais curta enquanto responde.</p>
+      <p class="nota">O download é feito uma vez (use Wi-Fi) e fica guardado no aparelho. Exige um navegador com WebGPU (no iPhone, Safari com iOS 26 ou mais novo; no Android, Chrome atualizado) e deixa o celular mais quente e a bateria mais curta enquanto responde.</p>
       <h2>Aprender sozinha e avaliar o cérebro</h2>
       <label class="voz"><input type="checkbox" id="auto-ligado"> Aprender sozinha (desligado por padrão)</label>
-      <p class="nota">Quando ligado, com o app <b>aberto e parado por 10 minutos</b>, a Jarvis estuda até 3 assuntos por dia: os que você mais perguntou e ela não conhece. Pesquisa no Brave (se cadastrado) ou na Wikipédia e guarda o resumo na aba Memória, como "Aprendizado/...". Com o app fechado o iPhone não deixa nada rodar: ela não estuda sozinha em segundo plano. O que vem da internet não é verificado.</p>
+      <p class="nota">Quando ligado, com o app <b>aberto e parado por 10 minutos</b>, a Jarvis estuda até 3 assuntos por dia: os que você mais perguntou e ela não conhece. Pesquisa no Brave (se cadastrado) ou na Wikipédia e guarda o resumo na aba Memória, como "Aprendizado/...". Com o app fechado o celular não deixa nada rodar: ela não estuda sozinha em segundo plano. O que vem da internet não é verificado.</p>
       <ul id="auto-lista" class="nota"></ul>
       <div class="linha"><button type="button" id="avaliar-agora">Avaliar agora</button></div>
       <p id="avaliacao-status" role="status"></p>
@@ -198,11 +208,12 @@
       </details>
       <details class="painel-extra" id="painel-agentes">
         <summary>Agentes</summary>
-        <p class="nota">O que roda dentro do app. No iPhone nada roda com o app fechado: "App estava fechado" é normal, não é erro.</p>
+        <p class="nota">O que roda dentro do app. No celular nada roda com o app fechado: "App estava fechado" é normal, não é erro.</p>
         <ul id="ag-lista"></ul>
         <div class="linha"><button type="button" id="ag-atualizar">Atualizar</button></div>
       </details>
-      <details><summary>Instalar como app no iPhone</summary><p>No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”.</p></details>
+      <details><summary>Instalar como app</summary><p><b>iPhone:</b> no Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”.</p><p><b>Android:</b> no Chrome, abra o menu ⋮ e toque em “Instalar app” ou “Adicionar à tela inicial”.</p></details>
+      <p><a class="link-pagina" href="privacidade.html">Privacidade: o que fica no aparelho e o que sai dele</a></p>
     </section>
     <section id="oficina" class="aba" hidden>
       <div class="linha">

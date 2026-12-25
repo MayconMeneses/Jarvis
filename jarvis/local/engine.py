@@ -12,7 +12,7 @@ import re
 from datetime import datetime
 
 from jarvis.brains.base import Answer, Message
-from jarvis.local import agenda_skills, calculo, cortesia, dev_skills, ensino, entendimento, evolucao, engenharia_skills, habilidades_skills, instagram_skills, lembrete_frase, llm_skills, mcp_skills, nome_usuario, perfil_usuario_skills, radar_skills, skills, uso_skills, websearch
+from jarvis.local import agenda_skills, calculo, cortesia, dev_skills, dia, ensino, entendimento, evolucao, engenharia_skills, habilidades_skills, instagram_skills, lembrete_frase, llm_skills, mcp_skills, nome_usuario, perfil_usuario_skills, radar_skills, skills, uso_skills, websearch
 from jarvis.local.padroes import PATTERNS
 from jarvis.local.ajuda import HELP  # noqa: F401 (o texto mora em ajuda.py; outros módulos importam daqui)
 
@@ -65,14 +65,16 @@ class LocalEngine:
     MODULOS = {**agenda_skills.MODULOS, "cortesia": lambda t, c: cortesia.responder(t), "nome": nome_usuario.responder, "conta": lambda t, c: calculo.responder(t), "lembrete": lambda t, c: lembrete_frase.responder(t), "padrao": lambda t, c: engenharia_skills.padrao(t), "ux_ferramenta": lambda t, c: engenharia_skills.ux_ferramenta(t),
                "gerar": lambda t, c: engenharia_skills.gerar_artefato(t), "criar_com_ia": llm_skills.criar,
                "llm_instalar": llm_skills.instalar, "llm_status": llm_skills.status, "avaliar_llm": llm_skills.avaliar,
-               "aprender": llm_skills.aprender, "uso_ia": uso_skills.responder, "perfil_usuario": perfil_usuario_skills.responder, "revisar": lambda t, c: engenharia_skills.revisar(t), "radar": radar_skills.comando, **instagram_skills.MODULOS, **mcp_skills.MODULOS}
-    DIRECT = {"nome", "conta", "lembrete", "uso_ia", "abrir", "hora", "data", "processos", "pc", "clima", "noticias", "sessoes", "dashboard", "ficha", "projetos", "perfil", "perfil_usuario", "radar", "vocabulario", "evolucao_relatorio", "ensinar", "esquecer_aprendizado"} | instagram_skills.INTENTS | agenda_skills.DIRETOS | mcp_skills.INTENTS
+               "aprender": llm_skills.aprender, "uso_ia": uso_skills.responder, "perfil_usuario": perfil_usuario_skills.responder, "revisar": lambda t, c: engenharia_skills.revisar(t), "radar": radar_skills.comando, **instagram_skills.MODULOS, **mcp_skills.MODULOS, **dia.MODULOS}
+    DIRECT = {"nome", "conta", "lembrete", "uso_ia", "abrir", "hora", "data", "processos", "pc", "clima", "noticias", "sessoes", "dashboard", "ficha", "projetos", "perfil", "perfil_usuario", "radar", "vocabulario", "evolucao_relatorio", "ensinar", "esquecer_aprendizado"} | instagram_skills.INTENTS | agenda_skills.DIRETOS | mcp_skills.INTENTS | set(dia.INTENCOES)
 
     def classify(self, text: str) -> tuple[str, dict] | None:
         # Frase inteira, antes dos padrões e da correção de digitação (que trocava "quem é você" pela lista de processos).
         for intent, achou in (("cortesia", cortesia.tipo), ("nome", nome_usuario.interpretar), ("conta", calculo.calcular), ("lembrete", lembrete_frase.interpretar)):
             if achou(text):
                 return intent, {}
+            if intent == "nome" and (do_dia := dia.tipo(text)):  # timer antes de lembrete: "me avisa em 10 minutos"
+                return do_dia, {}
         low = clean(text)
         for intent, pattern in self.PATTERNS:
             match = re.search(pattern, low)
@@ -86,10 +88,10 @@ class LocalEngine:
     def is_direct_command(self, text: str) -> bool:
         """Comando curto que o motor local resolve sozinho (vai antes da IA, sem gastar limite)."""
         found = self.classify(text)
-        if not found or found[0] not in self.DIRECT or (len(text) > 80 and found[0] not in instagram_skills.INTENTS and found[0] not in ("radar", "perfil_usuario")):
+        if not found or found[0] not in self.DIRECT or (len(text) > 80 and found[0] not in instagram_skills.INTENTS and found[0] not in ("radar", "perfil_usuario", *dia.INTENCOES)):
             return False
         # "abre X e analisa Y" fica com a IA; em "meu nível é pleno" o "é" faz parte do comando.
-        return found[0] in ("nome", "conta", "lembrete", "perfil", "perfil_usuario", "agenda_proximo", "radar") or found[0] in instagram_skills.INTENTS or " e " not in clean(text)
+        return found[0] in ("nome", "conta", "lembrete", *dia.INTENCOES, "perfil", "perfil_usuario", "agenda_proximo", "radar") or found[0] in instagram_skills.INTENTS or " e " not in clean(text)
 
     # ── execução ─────────────────────────────────────────────────────────
     def ask(self, messages: list[Message], system: str = "") -> Answer:

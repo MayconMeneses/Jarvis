@@ -10,6 +10,7 @@ import re
 import unicodedata
 from datetime import date, datetime, timedelta
 
+from jarvis.local import lembrete_repetir
 from jarvis.local.websearch import fold
 
 _MESES = ["janeiro", "fevereiro", "marco", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
@@ -21,8 +22,6 @@ _GATILHO = re.compile(
     r"(?:me\s+(?:lembr(?:a|e|ar)|avis(?:a|e|ar))|(?:lembr(?:a|e|ar)|avis(?:a|e|ar))-me|"
     r"(?:(?:cri(?:a|e|ar)|adicion(?:a|e|ar)|coloqu?(?:a|e|ar)|faca|novo)\s+)?(?:um\s+)?(?:novo\s+)?lembrete(?!\s+(?:semanal|do instagram|de instagram)))"
     r"(?=[\s:,]|$)[\s:,]*")
-_REPETIR = re.compile(r"\b(?:tod[oa]s?\s+(?:[oa]s?\s+)?(?:dias?|manhas?|tardes?|noites?|semanas?|mes|meses|segundas?|tercas?|quartas?|quintas?|sextas?|"
-                      r"sabados?|domingos?)|diariamente|semanalmente|mensalmente)\b")
 _PRE = r"(?:(?:para|pra)\s+)?"
 _RELATIVO = re.compile(rf"\b{_PRE}(?:em|daqui a|dentro de)\s+(?:(meia hora)|(\d{{1,3}}|{'|'.join(_NUM)})\s+(minutos?|min|horas?|h|dias?|semanas?))\b")
 _DATA = [
@@ -53,7 +52,7 @@ ERROS = {
     "passou": "Esse dia ou horário já passou. Diga uma data no futuro.",
     "invalida": "Essa data ou hora não existe. Confira e diga de novo.",
     "longe": "Só consigo guardar lembretes para até um ano à frente.",
-    "repetir": "Ainda não sei repetir lembretes. Posso criar um de cada vez, por exemplo: \"me lembre de tomar o remédio amanhã às 8h\".",
+    "repetir": "Sei repetir todo dia, em dias da semana ou todo mês. Diga, por exemplo: \"me lembre de tomar o remédio todo dia às 8h\" ou \"toda segunda às 19h\".",
 }
 
 
@@ -127,15 +126,16 @@ def _ler_dia(f: _Frase, agora: datetime, hora: tuple[int, int] | None) -> date |
 
 
 def interpretar(frase: str, agora: datetime | None = None) -> dict | None:
-    """None = não é pedido de lembrete; {"erro": ...} ou {"texto", "quando": datetime, "tem_hora"}."""
+    """None = não é pedido de lembrete; {"erro": ...} ou {"texto", "quando": datetime, "tem_hora", "repete"?} (ver lembrete_repetir.py)."""
     agora = agora or datetime.now()
     f = _Frase(str(frase))
     inicio = _GATILHO.match(f.baixo)
     if not inicio:
         return None
     f.tirar(inicio, "")
-    if _REPETIR.search(f.baixo):
-        return {"erro": "repetir"}
+    repete, codigo = lembrete_repetir.ler(f.pegar), ""
+    if repete and "erro" in repete:
+        return repete
     hoje, dia, hora, momento = agora.date(), None, None, None
     rel = f.pegar(_RELATIVO)
     if rel:
@@ -154,14 +154,23 @@ def interpretar(frase: str, agora: datetime | None = None) -> dict | None:
         parte = None if hora else f.pegar(_PARTE)
         if parte:
             hora = (_PADRAO_PARTE[parte[1]], 0)
-        if dia or hora:
+        hora = hora or (repete or {}).get("hora")
+        if repete:  # a primeira vez: a partir do dia dito, ou de agora; sem hora, começa no próximo dia que valer
+            codigo = lembrete_repetir.codigo(repete, dia or hoje)
+            if dia and dia > hoje:
+                antes = datetime.combine(dia, datetime.min.time()) - timedelta(milliseconds=1)
+            else:
+                antes = agora if hora else datetime.combine(hoje, datetime.min.time()) + timedelta(hours=23, minutes=59)
+            momento = lembrete_repetir.proxima(codigo, antes, *(hora or (0, 0)))
+        elif dia or hora:
             h, minuto = hora or (0, 0)
             momento = datetime.combine(dia or hoje, datetime.min.time()) + timedelta(hours=h, minutes=minuto)
             if not dia and momento <= agora:
                 momento += timedelta(days=1)
     tem_hora = bool(hora) or bool(rel and not dia)
     texto = re.sub(r"^(?:[,:;-]\s*)?(?:(?:de|do|da|que|para|pra)\s+)?", "", " ".join(f.original.split()), flags=re.I)
-    texto = re.sub(r"(?:[\s,;:-]+(?:de|para|pra|na|no|em|as|às))?[\s,;:-]*$", "", texto, flags=re.I).strip()
+    texto = re.sub(r"(?:[\s,;:-]+(?:de|para|pra|na|no|em|as|às))?[\s,;:-]*$", "", texto, flags=re.I)
+    texto = re.sub(r"\s+a partir$", "", texto, flags=re.I).strip()
     if not texto:
         return {"erro": "texto"}
     if momento is None:
@@ -170,7 +179,7 @@ def interpretar(frase: str, agora: datetime | None = None) -> dict | None:
         return {"erro": "passou"}
     if momento - agora > timedelta(days=366):
         return {"erro": "longe"}
-    return {"texto": texto, "quando": momento, "tem_hora": tem_hora}
+    return {"texto": texto, "quando": momento, "tem_hora": tem_hora, **({"repete": codigo} if codigo else {})}
 
 
 def responder(texto: str, agora: datetime | None = None) -> str:
@@ -182,13 +191,17 @@ def responder(texto: str, agora: datetime | None = None) -> str:
     if pedido is None or "erro" in pedido:
         return ERROS[(pedido or {}).get("erro", "quando")]
     quando = pedido["quando"]
+    repete = pedido.get("repete", "")
     if not pedido["tem_hora"]:
-        quando = quando.replace(hour=_HORA_PADRAO)
+        quando = lembrete_repetir.proxima(repete, agora, _HORA_PADRAO) if repete else quando.replace(hour=_HORA_PADRAO)
         if quando <= agora:
             return "A que horas de hoje? Diga, por exemplo: \"me lembre de pagar a luz hoje às 18h\"."
     try:
-        propostas.propor_lembrete(pedido["texto"], f"{quando:%Y-%m-%d %H:%M}")
+        propostas.propor_lembrete(pedido["texto"], f"{quando:%Y-%m-%d %H:%M}", repete=repete)
     except ValueError as exc:
         return f"Não consegui preparar o lembrete: {exc}."
     padrao = "" if pedido["tem_hora"] else " (você não disse a hora, então coloquei 9h)"
+    if repete:
+        return (f"Deixei um cartão para você aprovar: lembrar de \"{pedido['texto']}\" {lembrete_repetir.texto(repete)} às {quando:%H:%M}{padrao}, "
+                f"a partir de {quando:%d/%m/%Y}. O lembrete só vale depois do Aprovar.")
     return f"Deixei um cartão para você aprovar: lembrar de \"{pedido['texto']}\" em {quando:%d/%m/%Y às %H:%M}{padrao}. O lembrete só vale depois do Aprovar."

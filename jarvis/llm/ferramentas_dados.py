@@ -48,7 +48,7 @@ def emails_de_acao() -> str:
 def buscar_notas(consulta: str, limite: int = 5) -> str:
     from jarvis import memory_db
 
-    achados = memory_db.open_memory(config.load()).search(consulta, max(1, min(limite, 8)))
+    achados = memory_db.open_memory(config.load()).search(consulta, max(1, min(limite, 8)), para_ia=True)
     if not achados:
         return "Nenhuma nota encontrada sobre isso."
     return "\n".join(f"- {a['nota']}: {a['trecho'][:300]}" for a in achados)

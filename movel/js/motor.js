@@ -1,4 +1,6 @@
 // Motor próprio de regras (funciona sem IA e sem internet): entende pedidos pelo padrão da frase e responde com o que sabe.
+import { instalarDia, tipoDoDia } from "./dia-a-dia.js";
+import { responderPergunta } from "./dia-perguntas.js";
 import { aprender, consultarAprendido, pesquisar } from "./aprender.js";
 import { calcular, responderConta } from "./calculo.js";
 import { responderCortesia, tipoCortesia } from "./cortesia.js";
@@ -60,6 +62,8 @@ export class Motor {
   classificar(texto) {
     if (tipoCortesia(texto)) return "cortesia";
     if (interpretarNome(texto)) return "nome";
+    const doDia = tipoDoDia(texto, this.agora());
+    if (doDia) return doDia;
     if (calcular(texto)) return "conta";
     if (interpretarLembrete(texto, this.agora())) return "lembrete";
     const baixo = limpar(texto);
@@ -103,7 +107,7 @@ export class Motor {
 
   async fallback(texto) {
     const explicado = this.saber.explicar(texto, this.saber.linguagem(texto)) || await this._aprendido(texto);
-    return explicado || (this.entendimento ? this.entendimento.baixa(texto) : SEM_ENTENDER);
+    return explicado || await responderPergunta(texto, this.buscar) || (this.entendimento ? this.entendimento.baixa(texto) : SEM_ENTENDER);
   }
 
   async _aprendido(texto) {
@@ -228,6 +232,7 @@ export class Motor {
   }
 }
 
+instalarDia(Motor);
 instalarExtras(Motor, PADROES);
 instalarEntendimento(Motor, PADROES);
 instalarDocumentos(Motor, PADROES);

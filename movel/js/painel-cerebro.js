@@ -6,7 +6,7 @@ const $ = (id) => document.getElementById(id);
 export function ligarCerebro(cerebro, memoria, avisar, aoMudar = () => {}) {
   $("suporte").textContent = cerebro.suportado()
     ? "Este aparelho tem WebGPU: o cérebro de IA pode rodar aqui."
-    : "Este navegador não tem WebGPU. No iPhone é preciso o iOS 26 ou mais novo (Safari). O motor de regras continua funcionando.";
+    : "Este navegador não tem WebGPU. No iPhone é preciso o iOS 26 ou mais novo (Safari); no Android, o Chrome atualizado. O motor de regras continua funcionando.";
   $("modelo").replaceChildren(...MODELOS.map((m) => {
     const op = document.createElement("option");
     op.value = m.id;

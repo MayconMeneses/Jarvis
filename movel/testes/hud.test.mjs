@@ -186,7 +186,7 @@ test("a casca nunca monta HTML a partir de texto (sem innerHTML) e todo id usado
 
 test("service worker (cache 16) lista os arquivos novos da casca", () => {
   const sw = arq("sw.js");
-  assert.ok(sw.includes('"jarvis-movel-17"'));
+  assert.ok(sw.includes('"jarvis-movel-19"'));
   for (const f of ["js/calculo.js", "js/cortesia.js", "js/lembrete-frase.js", "css/hud.css", "css/hud-menu.css", "js/orbe-fil.js", "js/orbe-filamentos.js", "js/hud-central.js", "js/hud-grade.js", "js/hud-ordem.js", "js/hud-briefing.js", "js/hud-cartao.js", "js/menu-grupos.js", "js/foco.js", "js/foco-estado.js", "js/caixas-celular.js"]) assert.ok(sw.includes(`"${f}"`), f);
 });
 

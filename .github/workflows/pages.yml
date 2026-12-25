@@ -30,7 +30,7 @@ jobs:
       - name: Montar o site (só a pasta movel, sem testes nem scripts Python)
         run: |
           mkdir site
-          cp -r movel/index.html movel/sw.js movel/manifest.webmanifest movel/css movel/js movel/sandbox movel/dados movel/icones movel/proxy site/
+          cp -r movel/index.html movel/privacidade.html movel/404.html movel/sw.js movel/manifest.webmanifest movel/css movel/js movel/sandbox movel/dados movel/icones movel/proxy site/
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

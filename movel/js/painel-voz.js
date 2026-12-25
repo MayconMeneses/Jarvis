@@ -56,8 +56,8 @@ export async function montarPainelVoz(pai, { saida, escuta, memoria, nuvem, avis
   testar.addEventListener("click", () => { saida.destravar(); saida.testar(); });
   const parar = el("button", { type: "button", textContent: "Parar" });
   parar.addEventListener("click", () => saida.parar());
-  const nota = el("p", { className: "nota", textContent: "Escuta por “Jarvis”: o reconhecimento de fala é o do navegador (no iPhone, a Apple processa a fala). A Jarvis não grava nem guarda áudio. "
-    + "Só funciona com o app aberto e a tela ligada: com a tela bloqueada ou o app fechado o iPhone encerra o microfone. O ponto laranja do iOS e a barra “Microfone ligado” mostram quando está ouvindo." });
+  const nota = el("p", { className: "nota", textContent: "Escuta por “Jarvis”: o reconhecimento de fala é o do navegador (no iPhone, a Apple processa a fala; no Chrome, o Google). A Jarvis não grava nem guarda áudio. "
+    + "Só funciona com o app aberto e a tela ligada: com a tela bloqueada ou o app fechado o celular encerra o microfone. O aviso de microfone do aparelho e a barra “Microfone ligado” mostram quando está ouvindo." });
 
   const bloco = el("details", { className: "painel-extra", id: "painel-voz" }, el("summary", { textContent: "Voz" }),
     campo("Voz de saída", selProvedor), campo("Voz do aparelho", selAparelho), campo("Voz do Gemini", selGemini),

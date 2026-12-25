@@ -1,0 +1,11 @@
+/* Páginas de texto fora do app (privacidade e 404). As cores vêm de app.css. */
+html, body { height: auto; overflow: auto; }
+body { margin: 0; background: var(--fundo); color: var(--texto); font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.pagina { max-width: 44rem; margin: 0 auto; padding: calc(24px + var(--topo)) 16px calc(40px + var(--base)); }
+.pagina h1 { margin: 16px 0 4px; font-size: 1.7rem; line-height: 1.2; letter-spacing: normal; text-transform: none; color: var(--texto); }
+.pagina h2 { margin: 32px 0 8px; font-size: 1.15rem; color: var(--texto); }
+.pagina li { margin-bottom: 8px; }
+.pagina a { color: var(--ciano); }
+.pagina .suave { color: var(--suave); }
+.pagina .voltar { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--linha); border-radius: 22px; text-decoration: none; }
+.pagina a:focus-visible { outline: 2px solid var(--ciano); outline-offset: 3px; border-radius: 6px; }

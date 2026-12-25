@@ -9,12 +9,14 @@
 from __future__ import annotations
 
 import json
+import threading
 import re
 import uuid
 from datetime import datetime, timedelta
 from pathlib import Path
 
 from jarvis.config import data_dir
+from jarvis.local import lembrete_repetir
 from jarvis.llm.ferramentas_base import Ferramenta
 
 KINDS = ("criar_lembrete", "abrir_app")
@@ -41,6 +43,70 @@ def gravar_lembretes(lista: list[dict], arquivo: Path | None = None) -> None:
     alvo = arquivo or arquivo_lembretes()
     alvo.parent.mkdir(parents=True, exist_ok=True)
     alvo.write_text(json.dumps(lista[-200:], ensure_ascii=False), encoding="utf-8")
+
+
+_TRAVA = threading.RLock()  # a janela, o agendador e o relógio mexem no mesmo arquivo
+VALIDADE = timedelta(days=2)  # lembrete de uma vez só, mais velho que isso, não conta nem é falado
+
+
+def pendentes(lista: list[dict], agora: datetime) -> list[dict]:
+    """Os que ainda vão avisar: não avisados, com data legível e que repetem ou não ficaram velhos."""
+    def vale(x: dict) -> bool:
+        try:
+            return not x.get("avisado") and bool(x["id"] and x["texto"]) and (bool(x.get("repete")) or datetime.fromisoformat(str(x["quando"])) >= agora - VALIDADE)
+        except (KeyError, ValueError, TypeError):
+            return False
+    return [x for x in lista if vale(x)]
+
+
+def adicionar(texto: str, quando: datetime, tipo: str = "", repete: str = "", agora: datetime | None = None) -> None:
+    """Grava um lembrete (tipo ""), timer ou despertador. Quem chama já validou o texto."""
+    if repete and not lembrete_repetir.valida(repete):
+        raise ValueError("repetição desconhecida")
+    with _TRAVA:
+        lista = pendentes(ler_lembretes(), agora or datetime.now())
+        if len(lista) >= MAX_LEMBRETES:
+            raise ValueError("já existem lembretes demais pendentes")
+        item = {"id": uuid.uuid4().hex[:10], "texto": texto, "quando": quando.isoformat(timespec="milliseconds" if tipo == "timer" else "minutes"), "avisado": False}
+        gravar_lembretes([*lista, item | ({"tipo": tipo} if tipo else {}) | ({"repete": repete} if repete else {})])
+
+
+def remover(ids: set[str]) -> None:
+    with _TRAVA:
+        gravar_lembretes([x for x in ler_lembretes() if x.get("id") not in ids])
+
+
+def ultima_vez(item: dict, agora: datetime) -> tuple[datetime, datetime | None]:
+    """(a vez que vale o aviso agora, a próxima). O que repete avisa uma vez só, mesmo que o PC tenha ficado dias desligado."""
+    vez = datetime.fromisoformat(str(item["quando"]))
+    repete = item.get("repete")
+    if not lembrete_repetir.valida(repete):
+        return vez, None
+    proxima = lembrete_repetir.proxima(repete, vez, vez.hour, vez.minute)
+    while proxima and proxima <= agora:
+        vez, proxima = proxima, lembrete_repetir.proxima(repete, proxima, vez.hour, vez.minute)
+    return vez, proxima
+
+
+def concluir(id_: str, agora: datetime) -> None:
+    """O aviso saiu: o que repete vai para a próxima vez; o de uma vez só fica marcado como avisado."""
+    with _TRAVA:
+        lista = ler_lembretes()
+        for x in lista:
+            if x.get("id") == id_:
+                proxima = ultima_vez(x, agora)[1]
+                x.update({"quando": proxima.isoformat(timespec="minutes")} if proxima else {"avisado": True})
+        gravar_lembretes(lista)
+
+
+def tirar_vencidos(agora: datetime, tipos: tuple[str, ...]) -> list[tuple[dict, datetime]]:
+    """Os timers e despertadores que chegaram na hora, já concluídos (cada um sai uma vez só)."""
+    with _TRAVA:
+        prontos = [(dict(x), ultima_vez(x, agora)[0]) for x in pendentes(ler_lembretes(), agora)
+                   if x.get("tipo") in tipos and datetime.fromisoformat(str(x["quando"])) <= agora]
+        for x, _ in prontos:
+            concluir(x["id"], agora)
+        return prontos
 
 
 def validar_lembrete(texto: str, quando: str, agora: datetime | None = None) -> tuple[str, datetime]:
@@ -78,12 +144,14 @@ def propor_memoria(area: str, titulo: str, fato: str, terceiros=lambda: False) -
     return "Proposta criada: aparece um cartão na janela para o usuário aprovar. Diga que deixou a proposta; NÃO diga que foi salvo."
 
 
-def propor_lembrete(texto: str, quando: str, terceiros=lambda: False) -> str:
+def propor_lembrete(texto: str, quando: str, terceiros=lambda: False, repete: str = "") -> str:
     texto, momento = validar_lembrete(texto, quando)
-    if len(ler_lembretes()) >= MAX_LEMBRETES:
+    if repete and not lembrete_repetir.valida(repete):
+        raise ValueError("repetição desconhecida")
+    if len(pendentes(ler_lembretes(), datetime.now())) >= MAX_LEMBRETES:
         raise ValueError("já existem lembretes demais pendentes")
-    _salvar_acao("criar_lembrete", {"texto": texto, "quando": momento.isoformat(timespec="minutes")},
-                 f"Criar um lembrete para {momento:%d/%m/%Y às %H:%M}: “{texto}”. A Jarvis avisa na janela (e fala, fora do horário de silêncio).",
+    _salvar_acao("criar_lembrete", {"texto": texto, "quando": momento.isoformat(timespec="minutes")} | ({"repete": repete} if repete else {}),
+                 f"Criar um lembrete {lembrete_repetir.texto(repete) + ', a partir de' if repete else 'para'} {momento:%d/%m/%Y às %H:%M}: “{texto}”. A Jarvis avisa na janela (e fala, fora do horário de silêncio).",
                  terceiros(), "lembrete")
     return "Proposta criada: o usuário precisa aprovar o cartão do lembrete na janela. NÃO diga que já foi criado."
 
@@ -103,11 +171,10 @@ def executar_cartao(action) -> str:
     p = action.params
     if action.kind == "criar_lembrete":
         texto, momento = validar_lembrete(p.get("texto", ""), p.get("quando", ""))
-        lista = ler_lembretes()
-        if len([x for x in lista if not x.get("avisado")]) >= MAX_LEMBRETES:
-            raise ValueError("já existem lembretes demais pendentes")
-        lista.append({"id": uuid.uuid4().hex[:10], "texto": texto, "quando": momento.isoformat(timespec="minutes"), "avisado": False})
-        gravar_lembretes(lista)
+        repete = str(p.get("repete", ""))
+        adicionar(texto, momento, repete=repete)
+        if repete:
+            return f"Lembrete criado: {lembrete_repetir.texto(repete)} às {momento:%H:%M}, a partir de {momento:%d/%m/%Y}."
         return f"Lembrete criado para {momento:%d/%m/%Y às %H:%M}."
     if action.kind == "abrir_app":
         from jarvis.pc import launcher

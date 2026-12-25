@@ -141,6 +141,14 @@ python -m jarvis --chave nvidia
 - **Temas** (HUD ciano, Âmbar, Esmeralda, Alto contraste) com fundo de aurora; escolha em ⚙ Cérebros.
 - **Celular com PC pareado** (opcional): agenda e e-mails do PC, só leitura, mais temas, uso de IA e agentes no próprio celular. Veja [docs/CELULAR-INDEPENDENTE.md](docs/CELULAR-INDEPENDENTE.md).
 
+**Dia a dia, no PC e no celular** (sem IA):
+
+- **Meu dia:** "o que eu tenho para hoje?" junta lembretes, tarefas e agenda.
+- **Lembretes:** "me lembre do remédio todo dia às 8h", "meus lembretes", "apagar lembrete 1".
+- **Timer e despertador:** "timer de 5 minutos", "me acorda às 7h", "parar o som". Só tocam com a Jarvis aberta.
+- **Listas e gastos:** "adiciona leite na lista de compras", "gastei 30 no mercado", "quanto gastei este mês?". Não são enviados a uma IA.
+- **Datas e conversões:** "quantos dias faltam para o Natal?", "que horas são em Lisboa?", "10 km em milhas", "dólar hoje" (cotação do Banco Central Europeu, pela internet).
+
 **Comandos de voz e de chat novos** (funcionam também sem IA):
 
 | Diga | O que acontece |

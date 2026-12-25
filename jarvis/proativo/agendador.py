@@ -9,6 +9,8 @@ from datetime import datetime
 
 from jarvis.agentes import registro as agentes
 from jarvis.proativo import REGRAS, Aviso, Contexto
+from jarvis.proativo.lembretes import lembretes_vencidos
+from jarvis.proativo.relogio import Relogio
 
 log = logging.getLogger(__name__)
 SILENCIO = (22, 7)  # entre 22h e 7h a Jarvis não fala sozinha (o texto ainda aparece, se a janela estiver aberta)
@@ -22,6 +24,7 @@ class Agendador:
         self._briefing, self._treino, self._parados, self._agora = briefing, treino, projetos_parados, agora
         self._uso = uso
         self._seguidas = 0
+        self._relogio = Relogio(entregar, agora)
         self._parar = threading.Event()
         self._thread: threading.Thread | None = None
 
@@ -31,9 +34,9 @@ class Agendador:
     def tick(self) -> list[Aviso]:
         """Uma passada pelas regras. Devolve os avisos entregues agora."""
         cfg, agora = self._cfg_loader(), self._agora()
-        if not cfg.proativo:
+        if not cfg.proativo:  # avisos por conta própria desligados: o lembrete que a pessoa pediu continua valendo
             agentes.marcar("proativo", agentes.DESLIGADO)
-            return []
+            return self._lembretes(cfg, agora)
         from jarvis.proativo import LIMITE_RAM
 
         ram = self._ram()
@@ -41,7 +44,7 @@ class Agendador:
         contexto = Contexto(agora, cfg, ram, self._seguidas, self._briefing, self._treino,
                             (lambda: self._parados(cfg.projetos)) if self._parados else None, uso=self._uso)
         entregues, falhou = [], False
-        for regra in REGRAS:
+        for regra in (r for r in REGRAS if r is not lembretes_vencidos):
             try:
                 aviso = regra(contexto)
             except Exception:  # uma regra com defeito não derruba as outras
@@ -53,7 +56,25 @@ class Agendador:
             self._mem.set_meta("proativo:" + aviso.chave, agora.isoformat(timespec="seconds"))
             self._entregar(aviso, self.pode_falar(cfg, agora, aviso.voz))
             entregues.append(aviso)
+        entregues += self._lembretes(cfg, agora)
         agentes.marcar("proativo", agentes.ERRO if falhou else agentes.OK, "regra com defeito" if falhou else "")
+        return entregues
+
+    def _lembretes(self, cfg, agora: datetime) -> list[Aviso]:
+        """Todos os que venceram, não só o primeiro."""
+        entregues: list[Aviso] = []
+        try:
+            for _ in range(60):
+                aviso = lembretes_vencidos(Contexto(agora, cfg))
+                if aviso is None:
+                    break
+                if not self._mem.meta("proativo:" + aviso.chave):
+                    self._mem.set_meta("proativo:" + aviso.chave, agora.isoformat(timespec="seconds"))
+                    self._entregar(aviso, self.pode_falar(cfg, agora, aviso.voz))
+                    entregues.append(aviso)
+                aviso.depois()
+        except Exception:
+            log.warning("lembretes falharam", exc_info=True)
         return entregues
 
     def start(self, intervalo: float = 60.0) -> None:
@@ -67,6 +88,8 @@ class Agendador:
 
         self._thread = threading.Thread(target=laco, daemon=True, name="jarvis-proativo")
         self._thread.start()
+        self._relogio.start()
 
     def stop(self) -> None:
         self._parar.set()
+        self._relogio.stop()

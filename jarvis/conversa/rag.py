@@ -33,7 +33,7 @@ def notas(mem, consulta: str, nuvem: bool, quantas: int = 3) -> list[str]:
     if mem is None or not termos:
         return []
     try:
-        achados = mem.search(" ".join(termos), 12)
+        achados = mem.search(" ".join(termos), 12, para_ia=True)
     except Exception:
         log.info("busca nas notas indisponível", exc_info=True)
         return []

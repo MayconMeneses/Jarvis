@@ -7,7 +7,7 @@ export const URL_WEBLLM = `https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@${VERSAO
 export const MODELOS = [
   { id: "SmolLM2-360M-Instruct-q4f16_1-MLC", rotulo: "Mínimo (360M)", mb: 380, nota: "Rápido e simples; erra mais." },
   { id: "Qwen2.5-0.5B-Instruct-q4f16_1-MLC", rotulo: "Leve (0,5B)", mb: 950, nota: "Bom equilíbrio para aparelhos de 4 a 6 GB." },
-  { id: "Llama-3.2-1B-Instruct-q4f16_1-MLC", rotulo: "Recomendado (Llama 1B)", mb: 880, nota: "Entende português e é o mais testado: recomendado para iPhone." },
+  { id: "Llama-3.2-1B-Instruct-q4f16_1-MLC", rotulo: "Recomendado (Llama 1B)", mb: 880, nota: "Entende português e é o mais testado: recomendado para celular." },
   { id: "gemma3-1b-it-q4f16_1-MLC", rotulo: "Gemma 3 (1B)", mb: 710, nota: "Bom em português, mas em alguns aparelhos o WebLLM recusa a configuração dele; se der erro, use o Llama." },
   { id: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC", rotulo: "Mais capaz (1,5B)", mb: 1630, nota: "Só em aparelhos com 8 GB ou mais." },
 ];
@@ -39,7 +39,7 @@ export class Cerebro {
   }
 
   async carregar(id, aoProgredir = () => {}) {
-    if (!this.suportado()) throw new Error("Este navegador não tem WebGPU. No iPhone é preciso o iOS 26 ou mais novo (Safari).");
+    if (!this.suportado()) throw new Error("Este navegador não tem WebGPU. No iPhone é preciso o iOS 26 ou mais novo (Safari); no Android, o Chrome atualizado.");
     if (!MODELOS.some((m) => m.id === id)) throw new Error("modelo desconhecido");
     const lib = await this._biblioteca();
     await this.descarregar();
@@ -81,7 +81,7 @@ export class Cerebro {
         return this._gerar([mensagens[0], mensagens[mensagens.length - 1]], aoReceber);
       }
       if (/device|lost|gpu|webgpu|abort|dispose/i.test(msg) && this.modelo) {
-        aoReligar("O iPhone liberou a memória da IA; religando o modelo (já está baixado)…");
+        aoReligar("O aparelho liberou a memória da IA; religando o modelo (já está baixado)…");
         const id = this.modelo;
         this.engine = null;
         await this.carregar(id);

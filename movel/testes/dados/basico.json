@@ -57,7 +57,7 @@
   "texto": ["me lembre amanhã às 9h", "crie um lembrete", "lembrete para amanhã"],
   "passou": ["me lembre de sair hoje às 8h", "me lembre de pagar dia 10/12/2026"],
   "invalida": ["me lembre de pagar dia 31/02", "me lembre de sair amanhã às 25h"],
-  "repetir": ["me lembre de tomar remédio todo dia às 8h", "me lembre de treinar toda segunda"]
+  "repetir": ["me lembre de beber água a cada 2 horas", "me lembre do colírio de 6 em 6 horas"]
  },
  "lembretes_nao": ["lembre que eu gosto de café", "lembre que a entrega é na sexta", "o que você lembra de mim", "ligar o lembrete semanal de instagram", "anote que amanhã tem prova", "que horas são", "me lembra alguém", ""],
  "nomes": [["me chame de Ana", "Ana"], ["pode me chamar de joão", "João"], ["Jarvis, me chama de Duda, por favor", "Duda"], ["meu nome é maria da silva", "Maria da Silva"], ["Meu nome é Ana-Clara D'Ávila", "Ana-Clara D'Ávila"], ["eu me chamo Zé", "Zé"], ["quero que você me chame de MC Leo", "MC Leo"]],

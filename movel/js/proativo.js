@@ -1,6 +1,7 @@
 // Iniciativa própria no celular: ao abrir, a Jarvis lembra do que importa (bom dia, lembretes do dia, tópico do dia, treino da semana).
-// Um iPhone não deixa um site acordar sozinho em segundo plano; por isso os avisos aparecem quando o app é aberto.
-import { dataPorExtenso, dois, isoData, semanaIso } from "./util.js";
+// O celular não deixa um site acordar sozinho em segundo plano; por isso os avisos aparecem quando o app é aberto.
+import { vencidos } from "./lembretes.js";
+import { dataPorExtenso, isoData, semanaIso } from "./util.js";
 
 async function umaVez(memoria, chave) {
   if (await memoria.meta("aviso:" + chave)) return false;
@@ -8,19 +9,8 @@ async function umaVez(memoria, chave) {
   return true;
 }
 
-// Lembretes que já podem ser mostrados. Com hora marcada: na hora (ou depois dela); `abrindo` também antecipa os de hoje que ainda vão chegar.
-export async function lembretesDaVez(memoria, agora = new Date(), abrindo = false) {
-  const lista = [], hoje = isoData(agora), hhmm = `${dois(agora.getHours())}:${dois(agora.getMinutes())}`;
-  for (const nota of await memoria.listar("Lembretes/")) {
-    const [, dia, hora] = /^Para: (\d{4}-\d{2}-\d{2})(?: (\d{2}:\d{2}))?/m.exec(nota.corpo) ?? [];
-    if (!dia || dia > hoje) continue;
-    const texto = nota.corpo.split("\n").slice(1).join(" ").trim() || nota.titulo;
-    if (hora && dia === hoje && hora > hhmm) {
-      if (abrindo && await umaVez(memoria, "lembretedia:" + nota.ref)) lista.push(`🔔 Hoje às ${hora}: ${texto}`);
-    } else if (await umaVez(memoria, "lembrete:" + nota.ref)) lista.push(`🔔 Lembrete${dia < hoje ? " (atrasado)" : ""}${hora ? ` das ${hora}` : ""}: ${texto}`);
-  }
-  return lista;
-}
+// Só o texto dos lembretes da vez (a regra mora em lembretes.js).
+export const lembretesDaVez = async (memoria, agora = new Date(), abrindo = false) => (await vencidos(memoria, agora, abrindo)).map((a) => a.texto);
 
 export async function avisos({ memoria, saber, agora = new Date(), nome = "", entendimento = null }) {
   const lista = [], hoje = isoData(agora);

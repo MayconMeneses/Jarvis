@@ -44,7 +44,7 @@ def memoria(pergunta: str, cfg) -> list[str]:
     try:
         from jarvis import memory_db
 
-        return [f"- {a['nota']}: {a['trecho']}" for a in memory_db.open_memory(cfg).search(pergunta, 3)]
+        return [f"- {a['nota']}: {a['trecho']}" for a in memory_db.open_memory(cfg).search(pergunta, 3, para_ia=True)]
     except Exception:
         return []
 

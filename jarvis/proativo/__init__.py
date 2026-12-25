@@ -18,6 +18,7 @@ class Aviso:
     chave: str        # identifica "este aviso, neste período": evita repetir
     texto: str
     falar: str = ""   # versão curta para a voz (vazio = não fala)
+    depois: object = None  # função () -> None chamada quando o aviso foi entregue (ou já tinha sido)
     voz: bool = False  # fala mesmo com a voz proativa desligada (respeita o silêncio da noite)
 
 

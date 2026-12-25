@@ -9,7 +9,7 @@
 .caixa-estado { margin: 0 0 6px; }
 .caixa-destaque { font-size: 1.4rem; margin: 0 0 4px; color: var(--ciano); }
 .caixa-lista { margin: 4px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
-.caixa-lista a { color: var(--ciano); }
+.caixa-lista a { display: block; min-height: 44px; padding: 10px 0; color: var(--ciano); }
 .caixa-lista small { display: block; }
 .caixa button.mini { font-size: .8rem; padding: 6px 12px; min-height: 44px; }
 .caixa input { margin-right: 8px; flex: 1; min-width: 0; }

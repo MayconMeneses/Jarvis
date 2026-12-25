@@ -16,6 +16,7 @@ from jarvis.agentes.registro import registro as registro_agentes
 from jarvis.brains import NoBrainAvailable
 from jarvis.chat import Conversation
 from jarvis.config import Config
+from jarvis.local import dia
 from jarvis.pc import actions
 from jarvis.ui.api_agents import AgentsMixin
 from jarvis.ui.api_agenda import AgendaMixin
@@ -120,7 +121,7 @@ class Api(FerramentasMixin, ConversaMixin, AgendaMixin, FilesMixin, OficinaMixin
                     listed.append(f"- anexo {att_id}: {exc}")
             text = (text or "Analise os arquivos anexados.") + (
                 "\n\n[Arquivos anexados pelo usuário — leia com ler_anexo(id):]\n" + "\n".join(listed))
-        self._diary(f"Pedido: {text[:300]}")
+        self._diary("Pedido: gastos, listas ou resumo do dia" if dia.particular(text) else f"Pedido: {text[:300]}")
         try:
             answer = self._conversation.ask(text, canal=canal)
         except NoBrainAvailable as exc:

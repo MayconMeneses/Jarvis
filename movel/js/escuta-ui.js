@@ -7,7 +7,7 @@ const TEXTOS = {
   falando: "Falando…",
 };
 const MOTIVOS = {
-  permissao: "O microfone está bloqueado. Libere em Ajustes do iPhone > Safari > Microfone (ou toque em Permitir) e ligue de novo.",
+  permissao: "O microfone está bloqueado. Toque em Permitir ou libere nos ajustes (iPhone: Ajustes > Safari > Microfone; Android: Chrome > Configurações do site > Microfone) e ligue de novo.",
   microfone: "Não encontrei um microfone disponível. Escuta desligada.",
   idioma: "O reconhecimento de fala não aceita português neste aparelho. Escuta desligada.",
   instavel: "O reconhecimento de fala ficou instável e eu desliguei a escuta. Toque para ligar de novo.",

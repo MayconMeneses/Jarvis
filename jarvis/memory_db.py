@@ -35,6 +35,7 @@ from jarvis import config
 
 DB_NAME = "memoria.db"
 MEMORY_PREFIX = "Memória/"
+SO_NO_APARELHO = ("Gastos/", "Listas/")  # nunca vão para uma IA (ver search(para_ia=True))
 INDEX_NAME = "00 - Índice"
 MAX_INDEX_CHARS = 2500
 MAX_BODY = 200_000
@@ -205,17 +206,19 @@ class MemoryDB:
         text = "\n".join(f"- {title}: {summary}" for title, summary in self.memories())
         return text[:MAX_INDEX_CHARS] + ("\n- (mais memórias guardadas)" if len(text) > MAX_INDEX_CHARS else "")
 
-    def search(self, query: str, limit: int = 8) -> list[dict]:
+    def search(self, query: str, limit: int = 8, para_ia: bool = False) -> list[dict]:
+        """`para_ia=True` deixa de fora o que fica só no aparelho (gastos e listas)."""
         terms = [re.sub(r"\W", "", t) for t in _fold(query).split()]
         terms = [t for t in terms if len(t) > 2]
         if not terms:
             return []
         match = " OR ".join(f'"{t}"*' for t in terms)
+        fora = SO_NO_APARELHO if para_ia else ()
         with self._tx() as db:
             rows = db.execute(
                 "SELECT ref, snippet(notas_fts, 2, '', '', '…', 32) AS trecho FROM notas_fts "
-                "WHERE notas_fts MATCH ? ORDER BY bm25(notas_fts, 1.0, 5.0, 1.0) LIMIT ?",
-                (match, limit)).fetchall()
+                f"WHERE notas_fts MATCH ? {'AND ref NOT LIKE ? ' * len(fora)}ORDER BY bm25(notas_fts, 1.0, 5.0, 1.0) LIMIT ?",
+                (match, *(p + "%" for p in fora), limit)).fetchall()
         return [{"nota": r["ref"], "trecho": r["trecho"].replace("\n", " ")} for r in rows]
 
     def read(self, ref: str, max_chars: int = 8000) -> str:

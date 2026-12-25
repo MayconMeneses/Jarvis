@@ -19,7 +19,7 @@ export function montarDocumentos(container, { documentos, avisar = () => {}, doc
   const mostrar = (pre, texto) => { pre.textContent = texto; pre.hidden = !texto; };
 
   // 1. Anexo
-  const arquivo = el(doc, "input", { type: "file", accept: ACEITA });
+  const arquivo = el(doc, "input", { type: "file", accept: ACEITA, ariaLabel: "Escolher arquivo para perguntar sobre ele" });
   const estadoAnexo = el(doc, "p", { className: "nota", id: "doc-anexo-estado", textContent: "Nenhum arquivo escolhido." });
   const resposta = saida("doc-resposta");
   const pergunta = el(doc, "input", { autocomplete: "off", enterkeyhint: "send", placeholder: "Pergunte algo sobre o arquivo" });

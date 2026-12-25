@@ -9,12 +9,12 @@ const HANDLERS = {
   // Ajuda CURTA e do momento: 4 sugestões escolhidas pelo que o app ainda não tem configurado. Nunca a lista inteira de funções.
   async _ajuda() {
     const e = this.entendimento, estado = e ? await e.estado() : {};
-    const dicas = [];
+    const dicas = ['"me lembre de tomar o remédio todo dia às 8h"', '"adiciona leite na lista de compras" ou "gastei 30 no mercado"'];
     if (!estado.ultimaCopia) dicas.push('"como faço cópia de segurança" (você ainda não fez uma)');
     if (estado.nuvem === false) dicas.push('"onde coloco a chave do Gemini" (para eu usar uma IA maior)');
     if (estado.pc === false) dicas.push('"como parear com o PC"');
     dicas.push('"como colocar a Jarvis em outro celular"', '"notícias de tecnologia"', '"o que é o modo foco"', '"o que você aprendeu sobre como eu falo"');
-    return "Eu entendo o dia a dia sem precisar de IA e também explico o próprio app. Experimente:\n" + dicas.slice(0, 4).map((d) => `- ${d}`).join("\n")
+    return "Eu entendo o dia a dia sem precisar de IA e também explico o próprio app. Experimente:\n" + dicas.slice(0, 5).map((d) => `- ${d}`).join("\n")
       + '\n\nSe eu não entender, eu digo, mostro o mais perto e você pode me ensinar: "quando eu disser X, mostre minha agenda".';
   },
 

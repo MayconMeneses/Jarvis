@@ -9,8 +9,11 @@ from jarvis.brains.base import Answer, Message
 from jarvis.brains.router import Router
 from jarvis.conversa import turno
 from jarvis.conversa.resumo import Janela
+from jarvis.local import dia
 
 MAX_HISTORY = 40  # mensagens (pergunta + resposta contam separadas); as mais antigas viram notas do resumo deslizante
+
+PARTICULAR = "[Resposta guardada só no aparelho: gastos, listas ou resumo do dia.]"
 
 
 class Conversation:
@@ -36,7 +39,10 @@ class Conversation:
                 answer = self.router.ask(messages, self._system())
             finally:
                 turno.limpar()
-            self._guardar(messages + [Message(role="assistant", content=answer.text)])
+            if dia.particular(text):  # o que é só da pessoa não segue para a IA na próxima pergunta
+                self._guardar(self.history + [Message(role="user", content="[pedido pessoal]"), Message(role="assistant", content=PARTICULAR)])
+            else:
+                self._guardar(messages + [Message(role="assistant", content=answer.text)])
             return answer
 
     def _system(self) -> str:

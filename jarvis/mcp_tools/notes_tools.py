@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from jarvis import memory_db
 from jarvis.llm import memoria_viva
 from jarvis.mcp_tools.core import mem, proposal, server, store
 
@@ -28,7 +29,7 @@ def lembrar(titulo: str, fato: str, resumo: str = "", area: str = "meta") -> str
 def buscar_notas(consulta: str, limite: int = 8) -> list[dict] | str:
     """Busca por palavras (sem diferenciar acentos) em toda a memória da Jarvis: memórias, diário, fichas de projeto, pesquisas e relatórios."""
     try:
-        return mem().search(consulta, max(1, min(limite, 20)))
+        return mem().search(consulta, max(1, min(limite, 20)), para_ia=True)
     except ValueError as exc:
         return str(exc)
 
@@ -37,6 +38,8 @@ def buscar_notas(consulta: str, limite: int = 8) -> list[dict] | str:
 def ler_nota(caminho: str) -> str:
     """Lê uma nota da memória pelo caminho retornado por buscar_notas (somente leitura)."""
     try:
+        if memory_db.clean_ref(caminho).startswith(memory_db.SO_NO_APARELHO):
+            return "Gastos e listas ficam só com a Jarvis: não são mostrados a uma IA."
         return mem().read(caminho)
     except ValueError as exc:
         return str(exc)
