@@ -59,5 +59,9 @@
   "invalida": ["me lembre de pagar dia 31/02", "me lembre de sair amanhã às 25h"],
   "repetir": ["me lembre de tomar remédio todo dia às 8h", "me lembre de treinar toda segunda"]
  },
- "lembretes_nao": ["lembre que eu gosto de café", "lembre que a entrega é na sexta", "o que você lembra de mim", "ligar o lembrete semanal de instagram", "anote que amanhã tem prova", "que horas são", "me lembra alguém", ""]
+ "lembretes_nao": ["lembre que eu gosto de café", "lembre que a entrega é na sexta", "o que você lembra de mim", "ligar o lembrete semanal de instagram", "anote que amanhã tem prova", "que horas são", "me lembra alguém", ""],
+ "nomes": [["me chame de Ana", "Ana"], ["pode me chamar de joão", "João"], ["Jarvis, me chama de Duda, por favor", "Duda"], ["meu nome é maria da silva", "Maria da Silva"], ["Meu nome é Ana-Clara D'Ávila", "Ana-Clara D'Ávila"], ["eu me chamo Zé", "Zé"], ["quero que você me chame de MC Leo", "MC Leo"]],
+ "nomes_dizer": ["qual é o meu nome?", "qual o meu nome", "você sabe meu nome?", "como eu me chamo?"],
+ "nomes_esquecer": ["esqueça meu nome", "apague o meu nome"],
+ "nomes_nao": ["me chama de volta amanhã", "me chame de manhã", "me chama de novo", "meu nome é Ana e moro em Recife", "meu nome não é Ana", "qual é o seu nome?", "meu nome é 1234", "me chame de <b>Ana</b>", "me chame de Ana Beatriz Souza Lima Castro", "meu nível é pleno", ""]
 }

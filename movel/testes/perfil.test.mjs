@@ -92,7 +92,7 @@ test("menu, página e service worker conhecem o Meu perfil; arquivos novos ≤ 3
   assert.deepEqual([item.rotulo, item.aba, item.abrir], ["Meu perfil", "cerebro", "painel-perfil"]);
   const html = arq("index.html"), sw = arq("sw.js");
   for (const id of ["painel-perfil", "pf-lista"]) assert.ok(html.includes(`id="${id}"`), id);
-  assert.ok(sw.includes('"jarvis-movel-16"'));
+  assert.ok(sw.includes('"jarvis-movel-17"'));
   for (const f of ["js/perfil-usuario.js", "js/painel-perfil.js", "js/limitador-ativacao.js"]) {
     assert.ok(sw.includes(`"${f}"`), f);
     assert.ok(arq(f).split("\n").length <= 300, f);

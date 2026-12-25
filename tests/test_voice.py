@@ -146,7 +146,7 @@ def test_speaker_plays_first_sentence_without_waiting_for_the_rest(monkeypatch):
 
         def synthesize(self, text):
             if text.startswith("Segunda"):
-                release.wait(2)  # a 2ª frase demora para sintetizar
+                release.wait(15)  # a 2ª frase demora para sintetizar
             return np.full(2400, 3000, dtype=np.int16)
 
     fake_sd, registro = sd_falso()
@@ -155,11 +155,14 @@ def test_speaker_plays_first_sentence_without_waiting_for_the_rest(monkeypatch):
     speaker.edge = SlowEdge()
     t = threading.Thread(target=speaker.say, args=("Primeira frase bem longa para não ser juntada. Segunda frase também longa o bastante.",))
     t.start()
-    time.sleep(0.4)
+    limite = time.monotonic() + 10  # espera o som começar, sem depender da velocidade da máquina
+    while not (registro.fluxos and registro.fluxos[0].escritos) and time.monotonic() < limite:
+        time.sleep(0.02)
+    time.sleep(0.2)
     assert len(registro.fluxos) == 1 and registro.fluxos[0].escritos  # a 1ª já tocou
     assert sum(b.size for b in registro.fluxos[0].escritos) < 10000  # só a 1ª parte (2400 + pausa de 220 ms); a 2ª ainda não
     release.set()
-    t.join(3)
+    t.join(10)
     assert sum(b.size for b in registro.fluxos[0].escritos) >= 14000
 
 

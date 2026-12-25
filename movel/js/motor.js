@@ -6,6 +6,7 @@ import * as design from "./design.js";
 import * as gerar from "./gerar.js";
 import { Habilidades } from "./habilidades.js";
 import { ERROS, interpretarLembrete, notaDoLembrete } from "./lembrete-frase.js";
+import { interpretarNome, responderNome } from "./nome-usuario.js";
 import { instalarAutonomo } from "./motor-autonomo.js";
 import { instalarDocumentos } from "./motor-documentos.js";
 import { instalarEntendimento } from "./motor-entendimento.js";
@@ -58,6 +59,7 @@ export class Motor {
 
   classificar(texto) {
     if (tipoCortesia(texto)) return "cortesia";
+    if (interpretarNome(texto)) return "nome";
     if (calcular(texto)) return "conta";
     if (interpretarLembrete(texto, this.agora())) return "lembrete";
     const baixo = limpar(texto);
@@ -113,6 +115,7 @@ export class Motor {
   _data() { return `Hoje é ${dataPorExtenso(this.agora())}.`; }
 
   _cortesia(texto) { return responderCortesia(texto); }
+  _nome(texto) { return responderNome(texto, this.memoria); }
   _conta(texto) { return responderConta(texto); }
 
   async _lembrar(texto) {

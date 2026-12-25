@@ -62,3 +62,38 @@ def test_o_motor_responde_e_o_lembrete_so_vira_cartao(monkeypatch, tmp_path):
     assert not (tmp_path / "lembretes.json").exists()  # nada é criado sem o Aprovar
     assert "coloquei 9h" in motor.handle("me lembre de pagar a luz amanhã")
     assert motor.classify("lembre que a entrega é na sexta")[0] == "lembrar"  # continua sendo memória
+
+
+def test_nome_guarda_o_que_a_pessoa_disser():
+    from jarvis.local import nome_usuario
+
+    for frase, nome in CASOS["nomes"]:
+        assert nome_usuario.interpretar(frase) == {"acao": "guardar", "nome": nome}, frase
+    for acao in ("dizer", "esquecer"):
+        for frase in CASOS[f"nomes_{acao}"]:
+            assert nome_usuario.interpretar(frase) == {"acao": acao}, frase
+    for frase in CASOS["nomes_nao"]:
+        assert nome_usuario.interpretar(frase) is None, frase
+
+
+def test_sem_nome_ninguem_e_chamado_por_nome():
+    from datetime import timezone
+
+    from jarvis import config
+    from jarvis.briefing import salutation
+    from jarvis.conversa import perfil, persona
+    from jarvis.mobile import leitura
+
+    cfg = config.load()
+    assert cfg.user_name == ""
+    assert salutation("", AGORA) == "Boa noite!"
+    assert "Maycon" not in persona.texto(True, "") + persona.texto(False, "") and "quem está usando" in persona.texto(True, "")
+    vazio = {"sem_agendas": True, "hoje": [], "itens": [], "sem_contas": True, "baldes": {}, "contagem": {"acao": 0, "suspeito": 0}}
+    assert leitura.briefing_publico("", AGORA.replace(tzinfo=timezone.utc), vazio, vazio)["texto"].startswith("Boa noite!")
+    assert "quem" not in perfil.deduzido(None, cfg)
+    motor = LocalEngine()
+    assert "Ainda não sei" in motor.handle("qual é o meu nome?")
+    assert motor.is_direct_command("meu nome é Ana") and "Prazer, Ana!" in motor.handle("meu nome é Ana")
+    assert config.load().user_name == "Ana" and "**Ana**" in LocalEngine().handle("como eu me chamo?")
+    motor.handle("esqueça meu nome")
+    assert config.load().user_name == ""

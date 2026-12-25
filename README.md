@@ -46,11 +46,12 @@ python -m jarvis "Olá, Jarvis"
 
 ### Instalador
 
-**Instalar:** rode `dist\SuperJarvis-Setup-0.8.0.exe` (131 MB).
+**Instalar:** baixe o `SuperJarvis-Setup-<versão>.exe` mais novo em [Releases](https://github.com/MayconMeneses/Jarvis/releases/latest) e rode. A versão 0.31.0 tem 678 MB, porque já leva o modelo de voz.
 - Instala só para o seu usuário, em `%LOCALAPPDATA%\Programs\SuperJarvis`, sem pedir administrador.
 - Cria atalho no menu Iniciar. O atalho na área de trabalho e o "Abrir a Jarvis quando o Windows iniciar" são opcionais.
 - Avisa se o Claude Code não estiver instalado (e a janela da Jarvis avisa de novo, com o que muda, se faltar o Claude Code ou o git).
 - Desinstale em Configurações > Aplicativos. Suas configurações, chaves e a memória (`%APPDATA%\SuperJarvis\memoria.db`) **são mantidas**.
+- A Jarvis só chama você pelo nome depois que você disser "me chame de Ana" (vale no PC e no celular).
 - Só uma Jarvis abre por vez. Abrir de novo apenas avisa que ela já está na bandeja.
 
 Dois executáveis na pasta do programa:
@@ -385,5 +386,9 @@ Boletim diário do **seu nicho**, sem chave de API e sem mensalidade. Funciona s
 ## Testes
 
 ```bash
-python -m pytest
+python -m pip install -e ".[dev]"
+python -m pytest                      # programa do PC
+node --test movel/testes/*.test.mjs   # app do celular
 ```
+
+O GitHub roda os dois a cada envio ao `main` e em cada pull request (`.github/workflows/testes.yml`).

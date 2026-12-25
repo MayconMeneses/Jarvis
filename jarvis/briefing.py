@@ -22,7 +22,7 @@ log = logging.getLogger(__name__)
 
 def salutation(name: str, now: datetime) -> str:
     part = "Bom dia" if 5 <= now.hour < 12 else "Boa tarde" if 12 <= now.hour < 18 else "Boa noite"
-    return f"{part}, {name}!"
+    return f"{part}, {name}!" if name else f"{part}!"
 
 
 def _state_path() -> Path:

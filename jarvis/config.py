@@ -103,7 +103,7 @@ def _only_known(kind: type, raw: dict) -> dict:
 
 @dataclass
 class Config:
-    user_name: str = "Maycon"
+    user_name: str = ""  # vazio = sem nome, até a pessoa dizer "me chame de ..."
     language: str = "pt-BR"
     city: str = ""
     obsidian_vault: str = ""  # opcional: só para importar/exportar a memória

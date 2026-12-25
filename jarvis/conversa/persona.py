@@ -34,4 +34,4 @@ PERSONA_CURTA = (
 
 
 def texto(curta: bool, nome: str, idioma: str = "português do Brasil") -> str:
-    return (PERSONA_CURTA if curta else PERSONA).format(nome=nome or "Maycon", idioma=idioma or "português do Brasil")
+    return (PERSONA_CURTA if curta else PERSONA).format(nome=nome or "quem está usando este computador", idioma=idioma or "português do Brasil")

@@ -52,7 +52,7 @@ export function ligarHud({ memoria, ctx, pc, uso, agentes, autonomo, avaliador, 
     idsPc.forEach((id) => grade.definirVisivel(id, pareado));
     const rs = await painelPc.atualizar();
     const de = (id) => { const r = rs[idsPc.indexOf(id)]; return r && r.ok ? r.dados : null; };
-    cartao.definir({ agenda: pareado ? de("pc-agenda") : null, emails: pareado ? de("pc-emails") : null, lembretes: await lembretes(), nome: (await memoria.meta("nome")) || "Maycon", hora: new Date().getHours() });
+    cartao.definir({ agenda: pareado ? de("pc-agenda") : null, emails: pareado ? de("pc-emails") : null, lembretes: await lembretes(), nome: (await memoria.meta("nome")) || "", hora: new Date().getHours() });
     return rs;
   }
 

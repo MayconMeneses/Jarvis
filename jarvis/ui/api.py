@@ -73,7 +73,7 @@ class Api(FerramentasMixin, ConversaMixin, AgendaMixin, FilesMixin, OficinaMixin
             self._memory.set_meta(f"proativo:bomdia:{time.strftime('%Y-%m-%d')}", "saudacao")  # o bom dia já foi dado
         except Exception:
             log.exception("falha no briefing")
-            return f"Olá, {self._cfg.user_name}! Como você está?"
+            return f"Olá{', ' + self._cfg.user_name if self._cfg.user_name else ''}! Como você está?"
         self._conversation.remember_said(result["text"])
         if self._voice is not None:
             threading.Thread(target=self._voice.speak, args=(result["speak"],), daemon=True).start()

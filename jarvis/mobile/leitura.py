@@ -83,7 +83,8 @@ def emails_publicos(p: dict, agora: datetime) -> dict:
 def briefing_publico(nome: str, agora: datetime, agenda: dict, emails: dict) -> dict:
     """O "bom dia" do celular: cumprimento + agenda de hoje + e-mails de ação. Sem clima, sem notícias, sem gravar nada."""
     parte = "Bom dia" if 5 <= agora.hour < 12 else "Boa tarde" if 12 <= agora.hour < 18 else "Boa noite"
-    linhas = [f"{parte}, {limpo(nome, 40) or 'Maycon'}!"]
+    quem = limpo(nome, 40)
+    linhas = [f"{parte}, {quem}!" if quem else f"{parte}!"]
     if agenda["sem_agendas"]:
         linhas.append("Nenhuma agenda conectada no PC.")
     elif not agenda["hoje"]:

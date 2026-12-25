@@ -51,7 +51,7 @@ def _pares_perfil_profissional(mem) -> dict[str, str]:
 def deduzido(mem, cfg) -> dict[str, str]:
     """O que dá para saber sem perguntar: nome, cidade, perfil profissional, projetos, metas e preferências já guardados."""
     valores: dict[str, str] = {}
-    quem = [getattr(cfg, "user_name", "") or "Maycon"]
+    quem = [cfg.user_name] if getattr(cfg, "user_name", "") else []
     if getattr(cfg, "city", ""):
         quem.append(f"mora em {cfg.city}")
     try:
@@ -73,7 +73,8 @@ def deduzido(mem, cfg) -> dict[str, str]:
             valores["preferencias"] = "; ".join(prefs)[:MAX_VALOR]
     except Exception:  # a memória nunca derruba a conversa
         pass
-    valores["quem"] = ", ".join(quem)
+    if quem:
+        valores["quem"] = ", ".join(quem)
     return valores
 
 

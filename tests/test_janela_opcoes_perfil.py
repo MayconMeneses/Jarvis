@@ -129,8 +129,11 @@ def test_perfil_definir_e_apagar_geram_cartao_sem_gravar():
 
 
 def test_perfil_usuario_lista_os_campos_com_origem():
-    campos = _api().perfil_usuario()["campos"]
-    assert campos["quem"]["origem"] == "deduzido" and campos["quem"]["nome"] == "Quem sou"
+    api = _api()
+    assert "quem" not in api.perfil_usuario()["campos"]  # sem nome guardado, nada é inventado
+    api._cfg.user_name = "Ana"
+    campos = api.perfil_usuario()["campos"]
+    assert campos["quem"]["origem"] == "deduzido" and campos["quem"]["nome"] == "Quem sou" and campos["quem"]["valor"] == "Ana"
 
 
 def test_ferramentas_listam_o_catalogo_com_permissoes_e_risco():

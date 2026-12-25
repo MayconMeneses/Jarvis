@@ -1,3 +1,4 @@
+import { interpretarNome, responderNome } from "../js/nome-usuario.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -42,4 +43,20 @@ test("lembrete com hora: antecipa ao abrir, avisa na hora e não repete", async 
   assert.deepEqual(await lembretesDaVez(memoria, as("09:00")), ["🔔 Lembrete das 09:00: beber água"]);
   assert.deepEqual(await lembretesDaVez(memoria, as("09:01"), true), []);
   assert.deepEqual(lembretesDeHoje(await memoria.listar("Lembretes/"), "2026-12-25"), ["09:00 beber água"]);
+});
+
+test("nome: guarda o que a pessoa disser, nunca inventa um", async () => {
+  for (const [f, nome] of casos.nomes) assert.deepEqual(interpretarNome(f), { acao: "guardar", nome }, f);
+  for (const f of casos.nomes_dizer) assert.deepEqual(interpretarNome(f), { acao: "dizer" }, f);
+  for (const f of casos.nomes_esquecer) assert.deepEqual(interpretarNome(f), { acao: "esquecer" }, f);
+  for (const f of casos.nomes_nao) assert.equal(interpretarNome(f), null, f);
+  const memoria = new Memoria();
+  assert.match(await responderNome("qual é o meu nome?", memoria), /Ainda não sei/);
+  assert.match(await responderNome("me chame de ana", memoria), /Prazer, Ana!/);
+  assert.equal(await memoria.meta("nome"), "Ana");
+  assert.match(await responderNome("como eu me chamo?", memoria), /\*\*Ana\*\*/);
+  await responderNome("esqueça meu nome", memoria);
+  assert.equal(await memoria.meta("nome"), "");
+  const fontes = ["main.js", "hud-central.js", "contexto.js"].map((a) => readFileSync(new URL(`../js/${a}`, import.meta.url), "utf8")).join("");
+  assert.ok(!fontes.includes('"Maycon"'), "nome fixo no código");
 });

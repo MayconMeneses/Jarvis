@@ -63,7 +63,7 @@ def _extras(cfg) -> list[str]:
 
 def sistema(base: str, pergunta: str, cfg=None, dados: str = "", com_ferramentas: bool = False) -> str:
     """Persona + contexto da conversa + conhecimento e memória relevantes, sem passar do limite de contexto."""
-    nome = getattr(cfg, "user_name", "") or "Maycon"
+    nome = getattr(cfg, "user_name", "")
     from jarvis.conversa import persona
     from jarvis.llm import ferramentas, memoria_viva
 

@@ -93,7 +93,7 @@ async function main() {
   }).iniciar();
   const cerebro = new Cerebro({ aoUsar: contar });
   const conversa = new Conversa(memoria);
-  const nome = async () => (await memoria.meta("nome")) || "Maycon";
+  const nome = async () => (await memoria.meta("nome")) || "";
 
   // A linha [[SAVE:...]] some do texto (exibido, falado, guardado na conversa); vira um cartão que o usuário aprova ou descarta.
   const cartoes = async (propostas, dados) => {
