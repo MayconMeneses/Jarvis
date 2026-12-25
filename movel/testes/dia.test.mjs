@@ -19,6 +19,8 @@ import { Motor } from "../js/motor.js";
 import { Saber } from "../js/saber.js";
 import { isoData } from "../js/util.js";
 
+process.env.TZ = "America/Sao_Paulo";  // "que horas são no Japão?" depende do fuso de quem pergunta; os casos (dados/dia.json) são de Brasília
+
 const casos = JSON.parse(readFileSync(new URL("./dados/dia.json", import.meta.url), "utf8"));
 const agora = new Date(casos.agora);
 const quando = (d, h = true) => isoData(d) + (h ? " " + horaTexto(d) : "");
