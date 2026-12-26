@@ -1,0 +1,31 @@
+{
+  "titulo": { "pt-BR": "Arquitetura: Super Jarvis", "en": "Architecture: Super Jarvis" },
+  "grupos": {
+    "telas": { "nome": { "pt-BR": "Telas", "en": "Screens" }, "cor": "#78b8f0" },
+    "ia": { "nome": { "pt-BR": "Assistente", "en": "Assistant" }, "cor": "#a48ee8" },
+    "regras": { "nome": { "pt-BR": "Regras de negócio", "en": "Business rules" }, "cor": "#a48ee8" },
+    "servidor": { "nome": { "pt-BR": "Servidor", "en": "Server" }, "cor": "#6fe3b4" },
+    "dados": { "nome": { "pt-BR": "Dados", "en": "Data" }, "cor": "#f2ab4b" },
+    "testes": { "nome": { "pt-BR": "Testes", "en": "Tests" }, "cor": "#e58aa5" },
+    "apoio": { "nome": { "pt-BR": "Ferramentas", "en": "Tools" }, "cor": "#9fb0c4" }
+  },
+  "modulos": [
+    { "nome": "Interface", "grupo": "telas", "caminhos": ["jarvis/ui", "jarvis/dashboard"] },
+    { "nome": { "pt-BR": "Celular", "en": "Mobile" }, "grupo": "telas", "caminhos": ["movel", "jarvis/mobile"] },
+    { "nome": { "pt-BR": "Conversa", "en": "Conversation" }, "grupo": "ia", "caminhos": ["jarvis/conversa", "jarvis/brains"] },
+    { "nome": { "pt-BR": "Modelos de linguagem", "en": "Language models" }, "grupo": "ia", "caminhos": ["jarvis/llm"] },
+    { "nome": { "pt-BR": "Execução local", "en": "Local execution" }, "grupo": "ia", "caminhos": ["jarvis/local"] },
+    { "nome": { "pt-BR": "Voz", "en": "Voice" }, "grupo": "ia", "caminhos": ["jarvis/voice"] },
+    { "nome": { "pt-BR": "Agentes", "en": "Agents" }, "grupo": "ia", "caminhos": ["jarvis/agentes", "jarvis/autonomo", "jarvis/proativo"] },
+    { "nome": { "pt-BR": "Desenvolvimento", "en": "Development" }, "grupo": "regras", "caminhos": ["jarvis/dev", "jarvis/oficina"] },
+    { "nome": { "pt-BR": "Agenda e e-mail", "en": "Calendar and mail" }, "grupo": "regras", "caminhos": ["jarvis/agenda", "jarvis/mail"] },
+    { "nome": { "pt-BR": "Radar e informações", "en": "Radar and info" }, "grupo": "regras", "caminhos": ["jarvis/radar", "jarvis/info"] },
+    { "nome": "Instagram", "grupo": "regras", "caminhos": ["jarvis/instagram"] },
+    { "nome": { "pt-BR": "Computador", "en": "Computer" }, "grupo": "regras", "caminhos": ["jarvis/pc"] },
+    { "nome": { "pt-BR": "Integrações", "en": "Integrations" }, "grupo": "servidor", "caminhos": ["jarvis/mcp_tools", "jarvis/mcp_catalogo"] },
+    { "nome": { "pt-BR": "Núcleo", "en": "Core" }, "grupo": "servidor", "caminhos": ["jarvis"] },
+    { "nome": { "pt-BR": "Uso e avaliação", "en": "Usage and evaluation" }, "grupo": "dados", "caminhos": ["jarvis/uso", "jarvis/eval"] },
+    { "nome": { "pt-BR": "Testes", "en": "Tests" }, "grupo": "testes", "caminhos": ["tests", "movel/testes"] },
+    { "nome": { "pt-BR": "Empacotamento", "en": "Packaging" }, "grupo": "apoio", "caminhos": ["packaging", "gerar-instalador.ps1"] }
+  ]
+}
